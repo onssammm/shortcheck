@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📱 나의 숏폼 미디어 습관 점검</title>
+    <style>
+        :root {
+            --bg-color: #F9F6F0; /* 부드러운 웜화이트 */
+            --card-color: #FFFFFF;
+            --text-main: #4A3E3D; /* 차분한 우드톤 브라운 */
+            --accent-wood: #8C7A6B;
+            --safe-color: #6B8E23; /* 올리브 그린 */
+            --warning-color: #E6A100; /* 따뜻한 노랑 */
+            --danger-color: #CD5C5C; /* 인디언 레드 */
+            --border-radius: 12px;
+        }
+
+        body {
+            font-family: 'Pretendard', -apple-system, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 550px;
+            width: 100%;
+            background: var(--card-color);
+            padding: 30px;
+            border-radius: var(--border-radius);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.04);
+            border: 1px solid #EAE5D9;
+            position: relative;
+        }
+
+        h1 { font-size: 1.4rem; text-align: center; color: var(--accent-wood); margin-bottom: 10px; }
+        .subtitle { text-align: center; font-size: 0.95rem; color: #888; margin-bottom: 30px; }
+        .quiz-form { display: flex; flex-direction: column; gap: 24px; }
+        .q-card { border-bottom: 1px solid #F0EAE1; padding-bottom: 20px; }
+        .q-text { font-size: 1.05rem; font-weight: 600; margin-bottom: 12px; line-height: 1.5; }
+        .options { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+        .option-label { display: flex; align-items: center; justify-content: center; padding: 12px; background: #FDFDFD; border: 1px solid #EAE5D9; border-radius: 8px; cursor: pointer; font-size: 0.9rem; text-align: center; transition: all 0.2s ease; }
+        .option-label:hover { background: #F5EFEB; }
+        .options input[type="radio"] { display: none; }
+        .options input[type="radio"]:checked + .option-label { background-color: var(--accent-wood); color: white; border-color: var(--accent-wood); font-weight: bold; }
+        
+        .input-group { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+        .input-group input { padding: 12px; border: 1px solid #EAE5D9; border-radius: 8px; font-size: 1rem; text-align: center; }
+        
+        .submit-btn { background: var(--accent-wood); color: white; border: none; padding: 15px; border-radius: 8px; font-size: 1.1rem; font-weight: bold; cursor: pointer; width: 100%; transition: background 0.2s; }
+        .submit-btn:hover { background: #756558; }
+        .submit-btn:disabled { background: #D3CFC9; cursor: not-allowed; }
+
+        /* 결과 및 교사 화면 */
+        .page { display: none; animation: fadeIn 0.4s ease forwards; }
+        .active { display: block; }
+        .result-badge { display: inline-block; padding: 6px 14px; color: white; border-radius: 20px; font-weight: bold; margin-bottom: 15px; }
+        .result-desc { background: #FDFBF7; padding: 20px; border-radius: 8px; border: 1px solid #EAE5D9; line-height: 1.6; font-size: 0.95rem; text-align: left; margin-bottom: 20px; }
+        
+        /* 교사 모드 스타일 */
+        .teacher-link { position: absolute; top: 10px; right: 15px; font-size: 0.75rem; color: #C0B7A6; cursor: pointer; text-decoration: underline; }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 0.9rem; }
+        th, td { border: 1px solid #EAE5D9; padding: 10px; text-align: center; }
+        th { background-color: #F5EFEB; }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- 교사 비밀 버튼 (우측 상단 마우스 오버 및 터치 가능) -->
+    <div class="teacher-link" onclick="openTeacherMode()">교사메뉴</div>
+
+    <!-- [1단계] 학번 입력 화면 -->
+    <div id="page-login" class="page active" style="text-align: center;">
+        <h1>📱 나의 숏폼 미디어 습관 점검</h1>
+        <p class="subtitle">테스트를 시작하기 전, 나의 번호를 입력해 주세요.</p>
+        <div class="input-group">
+            <input type="number" id="student-number" placeholder="예: 5번 -> 5" min="1">
+        </div>
+        <button class="submit-btn" onclick="startQuiz()">테스트 시작하기</button>
+    </div>
+
+    <!-- [2단계] 퀴즈 화면 -->
+    <div id="page-quiz" class="page">
+        <h1 id="quiz-title">📋 소비 실태 점검</h1>
+        <div class="quiz-form">
+            <!-- 문항 1 -->
+            <div class="q-card">
+                <div class="q-text">1. "딱 3개만 봐야지" 하고 켰다가, 나도 모르게 30분 이상 보고 있다.</div>
+                <div class="options">
+                    <input type="radio" name="q1" value="1" id="q1-1"><label class="option-label" for="q1-1">전혀 아니다</label>
+                    <input type="radio" name="q1" value="2" id="q1-2"><label class="option-label" for="q1-2">가끔 그렇다</label>
+                    <input type="radio" name="q1" value="3" id="q1-3"><label class="option-label" for="q1-3">자주 그렇다</label>
+                    <input type="radio" name="q1" value="4" id="q1-4"><label class="option-label" for="q1-4">항상 그렇다</label>
+                </div>
+            </div>
+            <!-- 문항 2 -->
+            <div class="q-card">
+                <div class="q-text">2. 방금 전까지 숏폼을 열심히 봤는데, 스마트폰을 끄고 나면 무슨 내용을 봤는지 잘 기억나지 않는다.</div>
+                <div class="options">
+                    <input type="radio" name="q2" value="1" id="q2-1"><label class="option-label" for="q2-1">전혀 아니다</label>
+                    <input type="radio" name="q2" value="2" id="q2-2"><label class="option-label" for="q2-2">가끔 그렇다</label>
+                    <input type="radio" name="q2" value="3" id="q2-3"><label class="option-label" for="q2-3">자주 그렇다</label>
+                    <input type="radio" name="q2" value="4" id="q2-4"><label class="option-label" for="q2-4">항상 그렇다</label>
+                </div>
+            </div>
+            <!-- 문항 3 -->
+            <div class="q-card">
+                <div class="q-text">3. 조금만 지루하거나 설명이 긴 영상(또는 책)을 보면 나도 모르게 스크롤을 넘기거나 빨리 감기를 하고 싶다.</div>
+                <div class="options">
+                    <input type="radio" name="q3" value="1" id="q3-1"><label class="option-label" for="q3-1">전혀 아니다</label>
+                    <input type="radio" name="q3" value="2" id="q3-2"><label class="option-label" for="q3-2">가끔 그렇다</label>
+                    <input type="radio" name="q3" value="3" id="q3-3"><label class="option-label" for="q3-3">자주 그렇다</label>
+                    <input type="radio" name="q3" value="4" id="q3-4"><label class="option-label" for="q3-4">항상 그렇다</label>
+                </div>
+            </div>
+            <!-- 문항 4 -->
+            <div class="q-card">
+                <div class="q-text">4. 숏폼을 보지 않을 때(공부할 때, 밥 먹을 때) 자꾸 숏폼 영상의 배경음악이나 자극적인 장면이 머릿속에 맴돈다.</div>
+                <div class="options">
+                    <input type="radio" name="q4" value="1" id="q4-1"><label class="option-label" for="q4-1">전혀 아니다</label>
+                    <input type="radio" name="q4" value="2" id="q4-2"><label class="option-label" for="q4-2">가끔 그렇다</label>
+                    <input type="radio" name="q4" value="3" id="q4-3"><label class="option-label" for="q4-3">자주 그렇다</label>
+                    <input type="radio" name="q4" value="4" id="q4-4"><label class="option-label" for="q4-4">항상 그렇다</label>
+                </div>
+            </div>
+            <!-- 문항 5 -->
+            <div class="q-card">
+                <div class="q-text">5. 부모님이나 선생님 몰래(스마트폰을 숨기거나 밤늦게 이불 속에서) 숏폼을 본 적이 있다.</div>
+                <div class="options">
+                    <input type="radio" name="q5" value="1" id="q5-1"><label class="option-label" for="q5-1">전혀 아니다</label>
+                    <input type="radio" name="q5" value="2" id="q5-2"><label class="option-label" for="q5-2">가끔 그렇다</label>
+                    <input type="radio" name="q5" value="3" id="q5-3"><label class="option-label" for="q5-3">자주 그렇다</label>
+                    <input type="radio" name="q5" value="4" id="q5-4"><label class="option-label" for="q5-4">항상 그렇다</label>
+                </div>
+            </div>
+            <!-- 문항 6 -->
+            <div class="q-card">
+                <div class="q-text">6. 숏폼을 그만 보라고 하거나 스마트폰을 뺏기면 나도 모르게 짜증이 확 난다.</div>
+                <div class="options">
+                    <input type="radio" name="q6" value="1" id="q6-1"><label class="option-label" for="q6-1">전혀 아니다</label>
+                    <input type="radio" name="q6" value="2" id="q6-2"><label class="option-label" for="q6-2">가끔 그렇다</label>
+                    <input type="radio" name="q6" value="3" id="q6-3"><label class="option-label" for="q6-3">자주 그렇다</label>
+                    <input type="radio" name="q6" value="4" id="q6-4"><label class="option-label" for="q6-4">항상 그렇다</label>
+                </div>
+            </div>
+            <button type="button" id="submit-btn" class="submit-btn" onclick="submitQuiz()">제출하고 결과 확인하기</button>
+        </div>
+    </div>
+
+    <!-- [3단계] 학생 결과 화면 -->
+    <div id="page-result" class="page" style="text-align: center;">
+        <div id="badge" class="result-badge">단계</div>
+        <div id="result-title" style="font-size: 1.5rem; font-weight: bold; margin-bottom: 10px;">결과</div>
+        <div id="result-score" style="color: #666; margin-bottom: 20px;">00점</div>
+        <div id="result-desc" class="result-desc">설명</div>
+        <p style="font-size:0.85rem; color:#aaa;">데이터가 안전하게 전송되었습니다. 창을 닫아도 됩니다.</p>
+    </div>
+
+    <!-- [교사 전용 비밀 모드 화면] -->
+    <div id="page-teacher" class="page">
+        <h1 style="color: var(--text-main);">📊 우리 반 데이터 실시간 모아보기</h1>
+        <button class="submit-btn" style="padding:10px; font-size:0.9rem;" onclick="loadTeacherData()">🔄 실시간 새로고침</button>
+        <div style="max-height: 400px; overflow-y: auto; margin-top: 15px;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>학번/번호</th>
+                        <th>총점</th>
+                        <th>진단 결과</th>
+                    </tr>
+                </thead>
+                <tbody id="teacher-table-body">
+                    <tr><td colspan="3" style="color:#aaa;">데이터를 불러오는 중입니다...</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <button class="submit-btn" style="margin-top:20px; background:#aaa;" onclick="changePage('page-login')">돌아가기</button>
+    </div>
+</div>
+
+<script>
+    // 입력해주신 앱스크립트 배포 주소를 상수로 고정 적용 완료했습니다.
+    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwi12hd1wdsycBn52MGphSfxnOjd8nAWLuS_FdTLzuO1M2ZHzVnMeXz4ABNnGHMgcnNKQ/exec"; 
+    
+    let studentNum = "";
+
+    function changePage(pageId) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.getElementById(pageId).classList.add('active');
+    }
+
+    function startQuiz() {
+        const numInput = document.getElementById('student-number').value.trim();
+        if(!numInput) { alert("번호를 입력해 주세요!"); return; }
+        studentNum = numInput;
+        document.getElementById('quiz-title').innerText = `📝 [${studentNum}번] 소비 실태 점검`;
+        changePage('page-quiz');
+    }
+
+    async function submitQuiz() {
+        let totalScore = 0;
+        for (let i = 1; i <= 6; i++) {
+            const checked = document.querySelector(`input[name="q${i}"]:checked`);
+            if (!checked) { alert(`${i}번 문항에 답해 주세요!`); return; }
+            totalScore += parseInt(checked.value);
+        }
+
+        document.getElementById('submit-btn').disabled = true;
+        document.getElementById('submit-btn').innerText = "제출 중...";
+
+        let typeStr = "";
+        let descStr = "";
+        let badge = document.getElementById('badge');
+
+        if (totalScore <= 11) {
+            typeStr = "🟢 건강한 숏폼 소비자";
+            badge.style.backgroundColor = "var(--safe-color)";
+            descStr = "알고리즘의 유혹에 지지 않고 스마트폰을 스스로 다스리는 멋진 어린이! 주체적으로 시간을 쓰고 있네요. 지금처럼 멋진 습관을 유지해 주세요!";
+        } else if (totalScore <= 17) {
+            typeStr = "🟡 위험한 도파민 중독자";
+            badge.style.backgroundColor = "var(--warning-color)";
+            descStr = "숏폼의 자극적인 재미에 조금씩 빠져들고 있어요. 방금 본 내용이 잘 기억나지 않는 일이 생긴다면 경고 신호! 오늘부터 타이머를 맞추고 시청해 봐요.";
+        } else {
+            typeStr = "🔴 알고리즘과 도파민의 노예";
+            badge.style.backgroundColor = "var(--danger-color)";
+            descStr = "🚨 비상 상황! 나의 소중한 뇌와 문해력이 알고리즘에 완벽히 조종당하고 있어요. 교과서 글자가 눈에 안 들어오는 이유가 이것 때문입니다. 당장 미디어 디톡스를 시작해요!";
+        }
+
+        document.getElementById('result-title').innerText = typeStr;
+        document.getElementById('result-score').innerText = `나의 점수: ${totalScore}점 / 24점`;
+        document.getElementById('result-desc').innerText = descStr;
+        badge.innerText = totalScore <= 11 ? "안전" : totalScore <= 17 ? "주의" : "위험";
+
+        // 입력받은 웹앱 URL을 활용한 POST 호출 
+        try {
+            await fetch(WEB_APP_URL, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "text/plain" 
+                },
+                body: JSON.stringify({ action: "save", studentNum: studentNum, score: totalScore, type: typeStr })
+            });
+        } catch(e) { 
+            console.error("데이터 백엔드 전송 실패:", e); 
+        }
+
+        changePage('page-result');
+    }
+
+    // 교사 모드 진입 (학생들이 무분별하게 들어가지 못하도록 prompt 비밀번호 제어)
+    function openTeacherMode() {
+        const password = prompt("교사 인증 비밀번호를 입력하세요:");
+        if (password === "1234") { // 교사 인증 기본 비밀번호
+            changePage('page-teacher');
+            loadTeacherData();
+        } else if (password !== null) {
+            alert("비밀번호가 올바르지 않습니다.");
+        }
+    }
+
+    // 교사 페이지 로드 시 구글 시트의 최신 데이터를 가져오는 통신부
+    async function loadTeacherData() {
+        const tbody = document.getElementById('teacher-table-body');
+        tbody.innerHTML = `<tr><td colspan="3" style="color:#aaa;">데이터를 실시간 동기화 중...</td></tr>`;
+
+        try {
+            const res = await fetch(WEB_APP_URL, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "text/plain"
+                },
+                body: JSON.stringify({ action: "get" })
+            });
+            const result = await res.json();
+            const rows = result.data; 
+
+            if(!rows || rows.length <= 1) {
+                tbody.innerHTML = `<tr><td colspan="3" style="color:#aaa;">아직 제출한 학생 데이터가 없습니다.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = "";
+            // 구글 시트 헤더행(1행) 제외 후 데이터 구성
+            for(let i = 1; i < rows.length; i++) {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><b>${rows[i][1]}번</b></td>
+                    <td>${rows[i][2]}점</td>
+                    <td>${rows[i][3]}</td>
+                `;
+                tbody.appendChild(tr);
+            }
+        } catch(e) {
+            tbody.innerHTML = `<tr><td colspan="3" style="color:var(--danger-color);">데이터 연동 오류가 발생했습니다. Apps Script 배포 설정을 재확인하세요.</td></tr>`;
+        }
+    }
+</script>
+</body>
+</html>
